@@ -1,0 +1,48 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  api:
+    image: outreach-backend:local
+    build: ./backend
+    command: ["node", "dist/src/server.js"]
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/outreach_task
+    ports:
+      - "${PORT:-4000}:${PORT:-4000}"
+    depends_on:
+      mongo:
+        condition: service_healthy
+  worker:
+    image: outreach-backend:local
+    build: ./backend
+    command: ["node", "dist/src/worker/index.js"]
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/outreach_task
+    depends_on:
+      mongo:
+        condition: service_healthy
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_REFRESH_INTERVAL_MS: ${NEXT_PUBLIC_REFRESH_INTERVAL_MS}
+        NEXT_PUBLIC_PAGE_SIZE: ${NEXT_PUBLIC_PAGE_SIZE}
+    env_file: .env
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_started
+volumes:
+  mongo-data:
