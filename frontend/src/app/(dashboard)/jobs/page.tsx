@@ -40,6 +40,10 @@ export default function JobsPage() {
   const query = useJobs({ page, limit: DEFAULTS.jobsPageSize, status }, refreshInterval);
   const campaigns = useCampaigns();
   const actions = useJobActions();
+  const data = query.data;
+  const jobs = [...(data?.items ?? [])].sort(
+    (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
+  );
 
   const confirmJobAction = () => {
     if (!pendingAction) return;
@@ -100,7 +104,7 @@ export default function JobsPage() {
         <ErrorState onRetry={() => query.refetch()} />
       ) : query.isLoading ? (
         <Skeleton className="h-64" />
-      ) : !query.data?.items.length ? (
+      ) : !data?.items.length ? (
         <EmptyState
           title="No jobs found"
           detail="Campaign send jobs will appear here after activation."
@@ -120,7 +124,7 @@ export default function JobsPage() {
               </tr>
             </TableHead>
             <TableBody>
-              {query.data.items.map((job) => (
+              {jobs.map((job) => (
                 <tr key={job._id}>
                   <Td>
                     <Badge value={job.status} />
@@ -179,9 +183,9 @@ export default function JobsPage() {
             </TableBody>
           </Table>
           <Pagination
-            page={query.data.page}
-            limit={query.data.limit}
-            total={query.data.total}
+            page={data.page}
+            limit={data.limit}
+            total={data.total}
             onChange={setPage}
           />
         </Card>

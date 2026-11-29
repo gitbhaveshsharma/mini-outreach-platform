@@ -54,6 +54,7 @@ export interface Prospect {
 }
 export interface SendJob {
   _id: string;
+  createdAt: string;
   campaignId: string;
   prospectId: string;
   mailboxId: string;
