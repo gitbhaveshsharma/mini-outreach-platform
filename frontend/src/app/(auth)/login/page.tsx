@@ -22,12 +22,19 @@ export default function LoginPage() {
     showPromise(login(input), { loading: 'Signing in…', success: 'Welcome back' }).then(() =>
       router.replace(ROUTES.dashboard),
     );
+  const handleFormSubmit = handleSubmit(submit);
   return (
     <main className="grid min-h-screen place-items-center bg-slate-100 p-4">
       <section className="w-full max-w-md rounded-2xl bg-white p-7 shadow-sm">
         <p className="text-sm font-semibold text-slate-500">Mini Bulk Outreach</p>
         <h1 className="mt-2 text-2xl font-bold">Sign in to your workspace</h1>
-        <form className="mt-7 space-y-5" onSubmit={handleSubmit(submit)}>
+        <form
+          className="mt-7 space-y-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleFormSubmit(event);
+          }}
+        >
           <label className="block text-sm font-medium">
             Email
             <Input
