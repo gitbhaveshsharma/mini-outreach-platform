@@ -24,6 +24,6 @@ export async function claimJob(): Promise<InstanceType<typeof SendJob> | null> {
       },
       $inc: { attempts: 1 },
     },
-    { sort: { dueAt: 1 }, new: true },
+    { sort: { dueAt: 1 }, new: true }, // get the oldest job first (if dueAt is same for multiple) return new updated job
   );
 }

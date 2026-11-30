@@ -49,6 +49,11 @@ export const ERROR_CODE = {
   rateLimit: "RATE_LIMITED",
   jobDeletionNotAllowed: "JOB_DELETION_NOT_ALLOWED",
   jobCancellationNotAllowed: "JOB_CANCELLATION_NOT_ALLOWED",
+  mailboxReconnectNotAllowed: "MAILBOX_RECONNECT_NOT_ALLOWED",
+} as const;
+export const MAILBOX_ACTION = {
+  notFoundMessage: "Mailbox not found",
+  reconnectNotAllowedMessage: "Only disconnected mailboxes can be reconnected",
 } as const;
 export const HTTP = {
   ok: 200,

@@ -143,6 +143,46 @@ describe("database-backed worker and webhook behavior", () => {
     expect(claimed.filter(Boolean)).toHaveLength(1);
   });
 
+  it("deletes a disconnected mailbox and only prepares reconnect for a disconnected mailbox", async () => {
+    const ownerId = new mongoose.Types.ObjectId();
+    const disconnected = await models.Mailbox.create({
+      userId: ownerId,
+      email: "disconnected@example.com",
+      nylasGrantId: "grant-disconnected",
+      provider: "google",
+      status: "disconnected",
+    });
+    const connected = await models.Mailbox.create({
+      userId: ownerId,
+      email: "connected@example.com",
+      nylasGrantId: "grant-connected",
+      provider: "google",
+      status: "connected",
+    });
+    const cookie = authenticatedCookie(ownerId);
+
+    const reconnect = await request(app)
+      .get(`/api/mailboxes/connect?mailboxId=${disconnected._id}`)
+      .set("Cookie", cookie);
+    expect(reconnect.status).toBe(200);
+    expect(reconnect.body.data.url).toContain("state=");
+
+    const deniedReconnect = await request(app)
+      .get(`/api/mailboxes/connect?mailboxId=${connected._id}`)
+      .set("Cookie", cookie);
+    expect(deniedReconnect.status).toBe(409);
+    expect(deniedReconnect.body.error.code).toBe(
+      "MAILBOX_RECONNECT_NOT_ALLOWED",
+    );
+
+    const deletion = await request(app)
+      .delete(`/api/mailboxes/${disconnected._id}`)
+      .set("Cookie", cookie);
+    expect(deletion.status).toBe(200);
+    expect(deletion.body.data).toEqual({ deleted: true });
+    expect(await models.Mailbox.exists({ _id: disconnected._id })).toBeNull();
+  });
+
   it("serves the database health check at both public paths", async () => {
     const [publicHealth, apiHealth] = await Promise.all([
       request(app).get("/health"),

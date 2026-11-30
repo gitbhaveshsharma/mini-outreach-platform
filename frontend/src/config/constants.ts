@@ -109,3 +109,23 @@ export const INBOX_DETAIL = {
   fullOriginalHeading: 'Full original message',
   missingContentMessage: 'No message content was received.',
 } as const;
+export const MAILBOX_ACTION = {
+  connected: 'connected',
+  disconnected: 'disconnected',
+  connect: 'Connect mailbox',
+  reconnect: 'Connect again',
+  disconnect: 'Disconnect',
+  delete: 'Delete',
+  disconnectTitle: 'Disconnect mailbox?',
+  disconnectMessage: (email: string) => `This disconnects ${email} from the outreach platform.`,
+  deleteTitle: 'Delete disconnected mailbox?',
+  deleteMessage: (email: string) =>
+    `Delete the disconnected mailbox ${email} from the outreach platform?`,
+  disconnectLoading: 'Disconnecting mailbox…',
+  disconnectSuccess: 'Mailbox disconnected',
+  deleteLoading: 'Deleting mailbox…',
+  deleteSuccess: 'Disconnected mailbox deleted',
+  reconnectLoading: 'Preparing reconnection…',
+  reconnectSuccess: 'Opening Nylas…',
+  connectLoading: 'Preparing secure connection…',
+} as const;

@@ -11,10 +11,15 @@ import {
   OAUTH_CALLBACK,
   STATUS,
   PROVIDER,
+  ERROR_CODE,
+  MAILBOX_ACTION,
 } from "../../config/constants.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { env } from "../../config/env.js";
-const oauthStates = new Map<string, string>();
+import { AppError } from "../../utils/AppError.js";
+
+type OAuthState = { userId: string; mailboxId?: string };
+const oauthStates = new Map<string, OAuthState>();
 
 export function getOAuthCallbackRedirect(
   status: string,
@@ -34,16 +39,35 @@ export async function listMailboxes(
     data: await Mailbox.find({ userId: req.userId }).select("-nylasGrantId"),
   });
 }
-export function connectUrl(req: Request, res: Response): void {
+export async function connectUrl(req: Request, res: Response): Promise<void> {
+  const mailboxId = req.query.mailboxId as string | undefined;
+  if (mailboxId) {
+    const mailbox = await Mailbox.findOne({
+      _id: mailboxId,
+      userId: req.userId,
+    });
+    if (!mailbox)
+      throw new AppError(
+        HTTP.notFound,
+        ERROR_CODE.notFound,
+        MAILBOX_ACTION.notFoundMessage,
+      );
+    if (mailbox.status !== STATUS.mailbox.disconnected)
+      throw new AppError(
+        HTTP.conflict,
+        ERROR_CODE.mailboxReconnectNotAllowed,
+        MAILBOX_ACTION.reconnectNotAllowedMessage,
+      );
+  }
   const state = randomUUID();
-  oauthStates.set(state, req.userId as string);
+  oauthStates.set(state, { userId: req.userId as string, mailboxId });
   res.json({ success: true, data: { url: buildOAuthUrl(state) } });
 }
 export const oauthCallback = asyncHandler(
   async (req: Request, res: Response) => {
     const state = req.query.state as string;
-    const userId = oauthStates.get(state);
-    if (!userId || typeof req.query.code !== "string")
+    const oauthState = oauthStates.get(state);
+    if (!oauthState || typeof req.query.code !== "string")
       return void res.redirect(
         HTTP.found,
         getOAuthCallbackRedirect(
@@ -55,9 +79,11 @@ export const oauthCallback = asyncHandler(
       oauthStates.delete(state);
       const result = await exchangeCode(req.query.code);
       await Mailbox.findOneAndUpdate(
-        { userId, nylasGrantId: result.grantId },
+        oauthState.mailboxId
+          ? { _id: oauthState.mailboxId, userId: oauthState.userId }
+          : { userId: oauthState.userId, nylasGrantId: result.grantId },
         {
-          userId,
+          userId: oauthState.userId,
           nylasGrantId: result.grantId,
           email: result.email,
           provider: result.provider || PROVIDER.nylas,
@@ -94,6 +120,10 @@ export async function disconnectMailbox(
       success: false,
       error: { code: "NOT_FOUND", message: "Mailbox not found" },
     });
+  if (mailbox.status === STATUS.mailbox.disconnected) {
+    await mailbox.deleteOne();
+    return void res.json({ success: true, data: { deleted: true } });
+  }
   await revokeGrant(mailbox.nylasGrantId as string);
   mailbox.status = STATUS.mailbox.disconnected;
   await mailbox.save();

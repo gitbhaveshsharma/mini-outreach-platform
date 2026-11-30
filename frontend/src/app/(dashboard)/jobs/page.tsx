@@ -182,12 +182,7 @@ export default function JobsPage() {
               ))}
             </TableBody>
           </Table>
-          <Pagination
-            page={data.page}
-            limit={data.limit}
-            total={data.total}
-            onChange={setPage}
-          />
+          <Pagination page={data.page} limit={data.limit} total={data.total} onChange={setPage} />
         </Card>
       )}
       {pendingAction && (

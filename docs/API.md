@@ -16,9 +16,9 @@ All paths below are prefixed with `API_BASE_PATH` (default `/api`), except the p
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
 | GET | `/mailboxes` | Yes | None | Connected mailbox list; grant IDs are omitted. |
-| GET | `/mailboxes/connect` | Yes | None | `{url}` Nylas OAuth URL. |
+| GET | `/mailboxes/connect` | Yes | Optional `mailboxId` query for a disconnected mailbox | `{url}` Nylas OAuth URL. When `mailboxId` is provided, the OAuth callback updates that disconnected mailbox record. |
 | GET | `/mailboxes/nylas/callback` | OAuth state | Nylas `code` and `state` query | Redirects to `${FRONTEND_URL}/mailboxes?status=connected` on success, or `?status=error&reason=invalid_state\|connection_failed` on failure. |
-| DELETE | `/mailboxes/:id` | Yes | Object ID path | `{disconnected:true}` |
+| DELETE | `/mailboxes/:id` | Yes | Object ID path | Connected mailbox: revokes the grant and returns `{disconnected:true}`. Disconnected mailbox: removes the record and returns `{deleted:true}`. |
 
 ## Campaigns and prospects
 

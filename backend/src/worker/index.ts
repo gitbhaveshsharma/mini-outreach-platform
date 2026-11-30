@@ -16,12 +16,12 @@ process.on("SIGINT", () => {
 });
 while (running) {
   try {
-    await recoverStaleLocks();
-    await reconcileStaleJobs();
+    await recoverStaleLocks(); // check for locked job and release if time is exceeded
+    await reconcileStaleJobs(); // check for job in pending state and retry it if time is exceeded
     for (let index = 0; index < env.WORKER_BATCH_SIZE; index += 1) {
-      const job = await claimJob();
+      const job = await claimJob(); // get a job from the queue
       if (!job) break;
-      await processJob(job);
+      await processJob(job); // process the job
     }
   } catch (error) {
     logger.error({ error }, "Worker iteration failed");

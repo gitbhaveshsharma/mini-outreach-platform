@@ -44,6 +44,8 @@ Create an app in the Nylas dashboard, configure the redirect URL to match `NYLAS
 
 OAuth state currently lives in API process memory for a compact local demo, so use one API instance and keep callback flow within that process. Replace this with a short-lived shared store for multi-instance deployments.
 
+Disconnected mailboxes can either be removed from the dashboard or connected again. Reconnecting creates a new OAuth state tied to that mailbox record, then updates it with the refreshed Nylas grant after authorization. Deleting is available only after a mailbox is disconnected; connected mailboxes must be disconnected first.
+
 ## Reply parsing
 
 The API keeps each provider body in full for audit and optional detail viewing, but removes quoted prior-message content before classification and Inbox snippets are generated. Gmail quote containers and blockquotes, common reply-introduction lines, Outlook header blocks, forwarded-message dividers, and mobile signature trailers are removed. This prevents words such as `interested` or `unsubscribe` in the original outreach message from changing reply classification. The Inbox shows the stripped reply first; the full provider body is available on demand.

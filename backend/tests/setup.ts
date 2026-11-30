@@ -1,5 +1,6 @@
 process.env.NODE_ENV = "test";
 process.env.DRY_RUN = "true";
+process.env.WEBHOOK_CAPTURE_DIR = "";
 process.env.MONGODB_URI ??= "mongodb://127.0.0.1:27017/outreach_test";
 process.env.JWT_SECRET ??=
   "test-secret-value-with-more-than-thirty-two-characters";
